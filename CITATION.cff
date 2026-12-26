@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this experiment, please cite it as below."
+title: "E000093: Does widening the ternary Walsh-Hadamard head close its accuracy gap to the dense head on CIFAR-100? Zero-padding to 2x and 4x width"
+type: dataset
+authors:
+  - family-names: "Gomes de Barros"
+    given-names: "Vinicius"
+    orcid: "https://orcid.org/0009-0008-5124-9603"
+version: "1.0.0"
+date-released: "2026-12-26"
+license: CC-BY-4.0
+repository-code: "https://github.com/TheVini/experimentsAI-E000093"
+identifiers:
+  - type: url
+    value: "https://huggingface.co/spaces/Vigomba/experimentsAI"
+    description: "Hugging Face Space listing all published experiments"
+abstract: "A ternary ACDC-style Walsh-Hadamard head loses several points of CIFAR-100 accuracy against a dense head, and widening is a cheap way to add capacity to a structured layer. We zero-padded the 128 trunk features to 512 or 1024 before the head, tuned each of five arms with 12 independent trials of 3 tuning seeds and trained 10 seeds each: the dense head (63.65%), the ternary head at widths 256, 512 and 1024 (59.92%, 59.80%, 62.07%) and a rank-2 low-rank head at width 1024 (21.24%). The pre-registered claim is supported: the 4x head recovers 58% of the 3.73 pp gap (recovery contrast +0.28 pp, 95% CI [+0.06, +0.51]) and beats the low-rank head by +40.8 pp, although the latter comparison is trivial because a rank-2 head is a two-dimensional bottleneck. The 2x head recovers nothing, and the 4x head remains 1.59 pp below the dense head. Scope is one CNN, CIFAR-100, AdamW and one ternary scheme."
+keywords:
+  - "Walsh-Hadamard"
+  - "ternary"
+  - "head width"
+  - "CIFAR-100"

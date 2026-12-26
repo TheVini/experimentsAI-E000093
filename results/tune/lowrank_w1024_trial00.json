@@ -1,0 +1,14 @@
+{
+ "arm": "lowrank_w1024",
+ "trial": 0,
+ "cfg": {
+  "lr": 0.0006158778507608558,
+  "weight_decay": 0.052088225272474524,
+  "head_init_mult": 0.19966249631053848
+ },
+ "acc": 12.18,
+ "head_params": 12544,
+ "train_seconds": 30.06158390401106,
+ "diverged": false,
+ "final_loss": 3.518890380859375
+}

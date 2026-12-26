@@ -1,0 +1,14 @@
+{
+ "arm": "wht2_tern_w256",
+ "seed": 3,
+ "cfg": {
+  "lr": 0.005697892819463302,
+  "weight_decay": 0.014301522182509189,
+  "head_init_mult": 0.15489916193633424
+ },
+ "acc": 59.9,
+ "head_params": 3072,
+ "train_seconds": 70.76689668900508,
+ "diverged": false,
+ "final_loss": 1.189253807067871
+}

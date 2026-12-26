@@ -1,0 +1,14 @@
+{
+ "arm": "wht2_tern_w512",
+ "trial": 1,
+ "cfg": {
+  "lr": 0.0006908692092319289,
+  "weight_decay": 0.003247414112806783,
+  "head_init_mult": 0.28010749690171866
+ },
+ "acc": 49.92,
+ "head_params": 6144,
+ "train_seconds": 32.1454927540035,
+ "diverged": false,
+ "final_loss": 1.6740758419036865
+}

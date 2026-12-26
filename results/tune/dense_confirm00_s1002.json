@@ -1,0 +1,15 @@
+{
+ "arm": "dense",
+ "trial": 0,
+ "seed": 1002,
+ "cfg": {
+  "lr": 0.0075905378959511055,
+  "weight_decay": 3.14056700946997e-05,
+  "head_init_mult": 2.9687875542374256
+ },
+ "acc": 59.36,
+ "head_params": 99840,
+ "train_seconds": 29.821067758006393,
+ "diverged": false,
+ "final_loss": 0.9503578543663025
+}

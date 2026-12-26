@@ -1,0 +1,169 @@
+id: E000093
+title: Does widening the ternary Walsh-Hadamard head close its accuracy gap to the dense head on CIFAR-100? Zero-padding to
+  2x and 4x width
+slug: widening-wht-head-cifar100
+status: concluded
+derived_from: E000030
+techniques:
+- ACDC-style Walsh-Hadamard head (learned diagonals)
+- ternary weights (BitNet b1.58 absmean)
+- head width scaling by zero padding
+- parameter-matched low-rank head
+- one-sided Welch contrasts with Holm
+- independent tuning draws per arm
+references:
+- title: 'Moczulski et al. (2015), ACDC: a structured efficient linear layer (arXiv:1511.05946), found in the 2026-12-25 search'
+  url: https://arxiv.org/abs/1511.05946
+  reason: 'the structured layer: diagonal matrices and a fast transform, O(N) parameters and O(N log N) operations; no ternary
+    version and no width sweep'
+- title: Training wide residual networks for deployment using a single bit for each weight (arXiv:1802.08530), found in the
+    2026-12-25 search
+  url: https://arxiv.org/abs/1802.08530
+  reason: widening offsets the loss of one-bit weights, largest gain on CIFAR-100 (about 3% test error); binary weights, not
+    ternary, not structured layers
+- title: 'FATNN: Fast and Accurate Ternary Neural Networks (arXiv:2008.05101), found in the 2026-12-25 search'
+  url: https://arxiv.org/abs/2008.05101
+  reason: ternary networks on ImageNet; no ACDC or Hadamard layers
+- title: E000030, E000013, E000038 (this repository)
+  url: https://github.com/TheVini/experimentsAI-E000030
+  reason: 'parents: the ternary Walsh-Hadamard head and its 3.90 pp CIFAR-100 gap, the low-rank comparison'
+fields:
+- structured layers
+- quantization
+hypothesis:
+  h1: 'On CIFAR-100 with the CNN of E000030, widening the ACDC-style ternary Walsh-Hadamard head from 256 to 1024 (the 128
+    trunk features zero-padded to 1024, both head layers 1024 wide) recovers more than half of the gap between the width-256
+    ternary head and the dense width-256 head (one-sided Welch contrast acc(W4) - 0.5 acc(dense) - 0.5 acc(W1) > 0, with the
+    gap measured in this experiment and required to be positive), and the 4x head beats a rank-2 low-rank head of the same
+    width and about the same number of head weights by more than 1.0 pp (one-sided Welch, H0: difference at most 1.0 pp);
+    both tests Holm over 2, alpha 0.05, 10 seeds, each arm tuned with 12 independent trials of 3 tuning seeds.'
+  h0: Either the 4x head recovers at most half of the gap, or it does not beat the low-rank head by more than 1.0 pp (or both);
+    results that fail to reject are reported as not shown.
+  preregistered_on: '2026-12-25'
+  preregistered_commit: 49baea5
+authors:
+- family-names: Gomes de Barros
+  given-names: Vinicius
+  orcid: https://orcid.org/0009-0008-5124-9603
+version: 1.0.0
+license:
+  code: MIT
+  text: CC-BY-4.0
+keywords:
+- Walsh-Hadamard
+- ternary
+- head width
+- CIFAR-100
+pros:
+- 'Pre-registered two-test design with a gap measured in the same experiment, equal tuning budget per arm (12 independent
+  trials of 3 tuning seeds) and 10 seeds: widening the ternary Walsh-Hadamard head to 1024 recovers 58% of the dense-head
+  gap (62.07% against 59.92% and 63.65%), with a recovery contrast of +0.28 pp [+0.06, +0.51]'
+- 'Shows that the recovery needs a large expansion: 2x width recovers nothing (-0.12 pp [-0.47, +0.23]) and 4x recovers about
+  2.2 of the 3.7 pp, so a practitioner who wants the ternary structured head to approach the dense one must pay for a 4x wider
+  classifier input'
+- Exposes that a rank-2 low-rank head is a degenerate baseline (21.24%), which prevents over-reading the +40.8 pp comparison
+cons:
+- The recovery is narrow (contrast +0.28 pp, lower limit +0.06) and the 4x head is still 1.59 pp below the dense head; with
+  10 seeds and 12 tuning trials the half-gap threshold is close to the estimate
+- 'The low-rank comparison is uninformative: rank 2 at width 1024 is a two-dimensional bottleneck that reaches 21.24%, so
+  it cannot show that the structured head beats a competent low-rank head; a higher rank or a tuned low-rank width was not
+  tested'
+- Widening enlarges the full-precision classifier (102 500 weights at 1024 against 25 700) and the transform is run as a dense
+  matmul, so the total parameters and the measured seconds do not show a saving; one CNN trunk, CIFAR-100, AdamW, one ternary
+  scheme
+potential_benefits: Indicates that the accuracy gap of a ternary Walsh-Hadamard head can be reduced by widening it fourfold,
+  at the price of a larger classifier, and that doubling the width is not enough
+conclusion: 'H1 is supported by the pre-registered rule, but only the first half is informative. T1 (recovery): the gap of
+  the width-256 ternary Walsh-Hadamard head to the dense head measured here is G = 3.73 pp (dense 63.65% against 59.92%; E000030:
+  3.90 pp); the 4x head (width 1024) reaches 62.07%, recovering 58% of the gap; the contrast acc(4x) - 0.5 acc(dense) - 0.5
+  acc(1x) = +0.28 pp, 95% CI [+0.06, +0.51], Holm p = 0.008, so more than half of the gap is recovered, narrowly. T2 (low
+  rank): the 4x head beats the rank-2 low-rank head by +40.83 pp [+40.42, +41.23] (Holm p < 1e-23), but the rank-2 head reaches
+  only 21.24% [20.86, 21.62] because a rank-2 map passes two numbers per layer, so this comparison is trivial and the low-rank
+  head is not a useful baseline (my expectation that it would be a strong baseline was wrong). Exploratory: the 2x head (width
+  512) recovers nothing (59.80% against 59.92%, difference -0.12 pp [-0.47, +0.23], fraction -0.03); the 4x head is still
+  1.59 pp [1.31, 1.86] below the dense head (Cohen''s d -5.47); no run diverged (50 final runs). The tuning is noisy: the
+  best tuned validation accuracy of the 512-wide head (55.61%) was higher than that of the 256-wide head (54.03%), but the
+  test accuracies are equal.'
+abstract: 'A ternary ACDC-style Walsh-Hadamard head loses several points of CIFAR-100 accuracy against a dense head, and widening
+  is a cheap way to add capacity to a structured layer. We zero-padded the 128 trunk features to 512 or 1024 before the head,
+  tuned each of five arms with 12 independent trials of 3 tuning seeds and trained 10 seeds each: the dense head (63.65%),
+  the ternary head at widths 256, 512 and 1024 (59.92%, 59.80%, 62.07%) and a rank-2 low-rank head at width 1024 (21.24%).
+  The pre-registered claim is supported: the 4x head recovers 58% of the 3.73 pp gap (recovery contrast +0.28 pp, 95% CI [+0.06,
+  +0.51]) and beats the low-rank head by +40.8 pp, although the latter comparison is trivial because a rank-2 head is a two-dimensional
+  bottleneck. The 2x head recovers nothing, and the 4x head remains 1.59 pp below the dense head. Scope is one CNN, CIFAR-100,
+  AdamW and one ternary scheme.'
+concluded_on: '2026-12-26'
+findings:
+- id: F-176
+  kind: positive
+  statement: 'Widening the ternary ACDC-style Walsh-Hadamard head of the CIFAR-100 CNN fourfold (128 features zero-padded
+    to 1024, both layers 1024 wide) recovers 58% of the accuracy gap to the dense head (gap 3.73 pp: dense 63.65%, ternary
+    width-256 59.92%, width-1024 62.07%; 10 seeds, equal tuning budget): the contrast acc(4x) - 0.5 acc(dense) - 0.5 acc(1x)
+    is +0.28 pp, 95% CI [+0.06, +0.51], Holm p = 0.008, so the pre-registered recovery of more than half is shown, narrowly.'
+- id: F-177
+  kind: negative
+  statement: 'Widening the ternary Walsh-Hadamard head only twofold recovers none of the gap (width 512: 59.80% against 59.92%
+    at width 256, difference -0.12 pp [-0.47, +0.23]), and the fourfold head is still 1.59 pp [1.31, 1.86] below the dense
+    head; the recovery needs a large expansion and is incomplete.'
+- id: F-178
+  kind: 'null'
+  statement: 'A rank-2 low-rank head of width 1024 is not a usable baseline: it reaches 21.24% [20.86, 21.62] on CIFAR-100
+    against 62.07% for the fourfold-wide ternary Walsh-Hadamard head (+40.83 pp [+40.42, +41.23]), because a rank-2 map passes
+    two numbers per layer; the pre-registered ''beats the parameter-matched low-rank head by 1 pp'' is satisfied but uninformative.'
+ers:
+  conclusion:
+    date: '2026-12-26'
+    N: 2.5
+    E: 3.0
+    R: 3.0
+    trl: 3
+    A: 1.5
+    C: 3.0
+    justification:
+      N: 'The two 2026-12-25 searches (snippet-level) found the ACDC layer, widening that offsets low-bit weights in other
+        models (one-bit wide residual networks, binary-hybrid transformers) and ternary networks without structured layers,
+        but nothing that widens a ternary Walsh-Hadamard head on CIFAR-100: separate known ideas combined in a new setting.'
+      E: 'The pre-registered claim is supported but narrowly: 10 seeds, 5 arms, recovery contrast +0.28 pp [+0.06, +0.51]
+        (Holm p = 0.008) and the 2x and 4x widths separate clearly (d 6.5 to 7.5); the low-rank half is trivial (21.24%),
+        one dataset and one CNN.'
+      R: Pinned uv.lock, committed code, plan pushed before the first run (commit 49baea5); one-command script; CIFAR-100
+        download only; 01:46:06 of summed run time; no clean-clone run and no third-party reproduction.
+      T: 'TRL 3: laboratory experiment on a small CNN; no application.'
+      A: 'Practical guidance for structured ternary heads: a fourfold wider Walsh-Hadamard head closes about 58% of the CIFAR-100
+        gap to a dense head but stays 1.6 pp below it and needs a larger classifier, and a twofold width does nothing; no
+        gain over the dense head.'
+      C: Ternary and 1.58-bit networks and structured efficient layers are active topics in the 2026 papers returned by the
+        searches.
+    search_queries:
+    - ACDC structured efficient linear layer Walsh-Hadamard diagonal layers ternary quantization width expansion image classification
+      head
+    - widening neural network layers compensates low-bit ternary weights accuracy loss width multiplier structured fast transform
+      layers CIFAR-100
+  last_commit:
+    date: '2026-12-26'
+    N: 2.5
+    E: 3.0
+    R: 3.0
+    trl: 3
+    A: 1.5
+    C: 3.0
+    justification:
+      N: 'The two 2026-12-25 searches (snippet-level) found the ACDC layer, widening that offsets low-bit weights in other
+        models (one-bit wide residual networks, binary-hybrid transformers) and ternary networks without structured layers,
+        but nothing that widens a ternary Walsh-Hadamard head on CIFAR-100: separate known ideas combined in a new setting.'
+      E: 'The pre-registered claim is supported but narrowly: 10 seeds, 5 arms, recovery contrast +0.28 pp [+0.06, +0.51]
+        (Holm p = 0.008) and the 2x and 4x widths separate clearly (d 6.5 to 7.5); the low-rank half is trivial (21.24%),
+        one dataset and one CNN.'
+      R: Pinned uv.lock, committed code, plan pushed before the first run (commit 49baea5); one-command script; CIFAR-100
+        download only; 01:46:06 of summed run time; no clean-clone run and no third-party reproduction.
+      T: 'TRL 3: laboratory experiment on a small CNN; no application.'
+      A: 'Practical guidance for structured ternary heads: a fourfold wider Walsh-Hadamard head closes about 58% of the CIFAR-100
+        gap to a dense head but stays 1.6 pp below it and needs a larger classifier, and a twofold width does nothing; no
+        gain over the dense head.'
+      C: Ternary and 1.58-bit networks and structured efficient layers are active topics in the 2026 papers returned by the
+        searches.
+    search_queries:
+    - ACDC structured efficient linear layer Walsh-Hadamard diagonal layers ternary quantization width expansion image classification
+      head
+    - widening neural network layers compensates low-bit ternary weights accuracy loss width multiplier structured fast transform
+      layers CIFAR-100
